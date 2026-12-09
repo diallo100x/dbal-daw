@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#141917">
+<meta name="description" content="Listen to international radio, podcasts, and a stereo test signal for DBAL Multisampler.">
+<title>DBAL Radio</title>
+<style>
+:root{color-scheme:dark;--ink:#141917;--panel:#202722;--line:#38443b;--lime:#d1f68b;--fg:#f4f6ef;--muted:#b6c0b3;font-family:system-ui,-apple-system,BlinkMacSystemFont,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--fg)}
+header,main,footer{width:min(100%,1160px);margin:auto;padding-inline:clamp(1rem,4vw,3rem)}
+header{min-height:5.25rem;display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.brand{display:inline-flex;align-items:center;gap:.72rem;color:var(--fg);text-decoration:none;font-weight:800;font-size:1.25rem;letter-spacing:-.04em}
+.signal{display:flex;align-items:center;gap:3px;color:var(--lime)}
+.signal i{width:3px;border-radius:3px;background:currentColor;height:10px}
+.signal i:nth-child(2),.signal i:nth-child(4){height:16px}.signal i:nth-child(3){height:24px}
+main{display:grid;grid-template-columns:minmax(250px,.8fr) minmax(0,1.5fr);gap:clamp(2rem,5vw,4rem);padding-block:clamp(1.25rem,4vw,3rem)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(2.25rem,6vw,4rem);line-height:1.02;letter-spacing:-.075em;margin:.1em 0 .25em}
+h2{font-size:1.34rem;letter-spacing:-.025em}
+h3{font-size:1rem}
+p{line-height:1.45}
+a{color:var(--lime)}
+small,.secondary{color:var(--muted);font-size:.875rem}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--panel);border:1px solid var(--line);border-radius:.65rem;padding:.65rem .9rem;min-height:44px}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+button:not(:disabled):hover{border-color:var(--lime)}
+button:disabled{cursor:default;opacity:.65}
+[hidden]{display:none!important}
+.player{border-radius:1.25rem;margin-top:1.65rem;background:var(--panel);border:1px solid var(--line);padding:1.2rem}
+.player h2{font-size:clamp(1.4rem,3vw,1.9rem);margin:.5rem 0 .25rem;overflow-wrap:anywhere}
+.status{display:flex;align-items:center;gap:.5rem;color:var(--lime);font-size:.875rem}
+.light{display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor}
+.player audio{width:100%;margin-top:.8rem;min-height:40px}
+.capture{margin-top:1rem;display:flex;flex-direction:column;gap:.65rem;padding:1rem 1.2rem;border:1px solid var(--line);border-radius:1.05rem}
+.capture button{align-self:flex-start;background:var(--lime);color:#1b2516;border-color:var(--lime);font-weight:750}
+.cover{position:sticky;top:1rem;align-self:start}
+.tabs{display:flex;border-bottom:1px solid var(--line);gap:.4rem}
+.tabs button{background:transparent;border:0;border-radius:.65rem .65rem 0 0;border-bottom:2px solid transparent;color:var(--muted)}
+.tabs button[aria-pressed="true"]{color:var(--lime);border-bottom-color:var(--lime)}
+.filters{display:flex;flex-wrap:wrap;align-items:end;gap:.6rem;padding:1.05rem 0}
+label{display:grid;gap:.35rem;color:var(--muted);font-size:.875rem}
+label:first-child{flex:1 1 13rem}label:not(:first-child){flex:1 1 8rem}
+input,select{width:100%;min-height:44px;background:var(--panel);border:1px solid var(--line);border-radius:.65rem;padding:.55rem .75rem;color:var(--fg)}
+input::placeholder{color:var(--muted)}
+select{appearance:none;padding-right:1.7rem;background:linear-gradient(45deg,transparent 50%,var(--muted) 50%) calc(100% - 16px) 18px/5px 5px no-repeat,linear-gradient(135deg,var(--muted) 50%,transparent 50%) calc(100% - 11px) 18px/5px 5px no-repeat,var(--panel)}
+.section-title{padding:1rem 0 .55rem}
+.results{display:grid;gap:.38rem}
+.track{width:100%;display:grid;grid-template-columns:minmax(0,1fr) 2.35rem;align-items:center;gap:.7rem;text-align:left;padding:.7rem .85rem;min-height:58px}
+.track small,.track strong{display:block;overflow-wrap:anywhere}
+.track strong{font-size:1rem;line-height:1.2;margin-bottom:.24rem}
+.track[aria-current="true"]{border-color:var(--lime)}
+.play-icon{width:2.3rem;height:2.3rem;display:grid;place-items:center;border-radius:50%;background:#354431;color:var(--lime);font-size:.92rem}
+.notice{margin:.6rem 0}
+.directory-button{margin:.7rem 0}
+footer{border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:1rem;padding-block:1.3rem;color:var(--muted);font-size:.875rem}
+@media(max-width:740px){main{grid-template-columns:1fr;gap:1rem}.cover{position:static}.player{margin-top:1rem}.capture{display:grid;grid-template-columns:1fr auto;align-items:center}.capture p{grid-row:2;grid-column:1/-1}.capture button{grid-column:2;grid-row:1}.filters{padding-bottom:.5rem}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="./"><span class="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>DBAL Radio</a></header>
+<main>
+<section class="cover" aria-label="Player">
+<h1>Radio &amp;<br>podcasts</h1>
+<p class="secondary">Live music from around the world.</p>
+<div class="player">
+<p class="status" aria-live="polite"><span class="light" aria-hidden="true"></span><span id="player-status">Ready to play</span></p>
+<h2 id="source-title">Choose a station</h2>
+<p class="secondary" id="source-detail">Playback starts when you select a source.</p>
+<audio id="audio" controls playsinline preload="none" aria-label="Audio playback"></audio>
+</div>
+<section class="capture" aria-labelledby="capture-title">
+<h3 id="capture-title">Stereo capture test</h3>
+<button id="test-loop" type="button">Play test loop</button>
+<p class="secondary">Left, right, then both. Repeats every six seconds.</p>
+</section>
+</section>
+<section aria-label="Source library">
+<nav class="tabs" aria-label="Source type">
+<button id="radio-tab" type="button" aria-pressed="true" aria-controls="radio-panel">Live radio</button>
+<button id="podcasts-tab" type="button" aria-pressed="false" aria-controls="podcasts-panel">Podcasts</button>
+</nav>
+<section id="radio-panel">
+<form class="filters" id="filters" role="search">
+<label>Station <input id="search" type="search" placeholder="Search station names" autocomplete="off"></label>
+<label>Genre <select id="genre"><option value="">All genres</option></select></label>
+<label>Country <select id="country"><option value="">All countries</option></select></label>
+</form>
+<h2 class="section-title">Featured stations</h2>
+<div class="results" id="featured"></div>
+<p class="notice secondary" id="featured-empty" hidden>No featured stations match these filters.</p>
+<h2 class="section-title">International directory</h2>
+<div class="results" id="directory"></div>
+<p class="notice secondary" id="directory-status" aria-live="polite"></p>
+<button id="more" class="directory-button" type="button">Browse directory</button>
+</section>
+<section id="podcasts-panel" hidden>
+<div class="filters"><label>Show <select id="podcast"></select></label></div>
+<p id="podcast-status" class="notice secondary" aria-live="polite"></p>
+<div id="episodes" class="results"></div>
+<button id="retry-feed" class="directory-button" type="button" hidden>Retry feed</button>
+</section>
+</section>
+</main>
+<footer><a href="https://www.radio-browser.info/">Station directory by Radio Browser</a><span>Streams and episodes are provided by their broadcasters.</span></footer>
+<noscript>Enable JavaScript to browse and play radio stations.</noscript>
+<script>
+"use strict";
+const stations = [
+ ["Dakar Musique","Senegal · Mbalax and traditional music","https://stream.dakarmusique.com/stream",["Mbalax","Folk","Traditional"],"SN"],
+ ["Samba Hits Brazil","1.FM · Samba, pagode and partido alto","https://strm112.1.fm/samba_128",["Samba"],"BR"],
+ ["Radio Zouk Émotion","Caribbean · Zouk and tropical music","https://stream.radiozoukemotion.com/rze",["Zouk"],"GP MQ"],
+ ["Bossa Nova Hits","1.FM · Brazilian bossa nova","https://strm112.1.fm/bossanova_mobile_mp3",["Bossa Nova"],"BR"],
+ ["SomaFM Reggae","SomaFM · Reggae and dub","https://ice5.somafm.com/reggae-128-mp3",["Reggae"],"US"],
+ ["Suburbs of Goa","SomaFM · South Asian-influenced electronic music","https://ice5.somafm.com/suburbsofgoa-128-mp3",["Indian","Electronic"],"US"],
+ ["Magic of Music","laut.fm · Dub, reggae and world music","https://stream.laut.fm/magic_of_music",["Reggae","World"],"DE"],
+ ["Give the Drummer Radio","WFMU · Global records and freeform sets","https://stream0.wfmu.org/drummer",["World","Folk"],"US"],
+ ["Secret Agent","SomaFM · Cinematic lounge and spy jazz","https://ice5.somafm.com/secretagent-128-mp3",["Jazz"],"US"],
+ ["Groove Salad","SomaFM · Downtempo and ambient beats","https://ice5.somafm.com/groovesalad-128-mp3",["Electronic"],"US"],
+ ["KEXP","Seattle · Independent music and DJ sets","https://kexp.streamguys1.com/kexp64.aac",["Eclectic"],"US"]
+].map(([title, detail, url, tags, countries]) => ({title, detail, url, tags, countries: countries.split(" "), live: true}));
+const podcasts = [
+ {title:"Sound & Vision", publisher:"KEXP", url:"https://omny.fm/shows/kexp-sound-vision/playlists/podcast.rss"},
+ {title:"NASA’s Curious Universe", publisher:"NASA", url:"https://www.nasa.gov/feeds/podcasts/curious-universe"}
+];
+const genres = ["Folk","Traditional","World","Samba","Reggae","Bossa Nova","Mbalax","Zouk","Indian","Arabic","Asian Folk","Celtic","Flamenco","Fado","Forró","Cumbia","Andean","Highlife","Afrobeat","Raï","Gnawa","Tango","Salsa","Zydeco","Electronic","Jazz","Eclectic"];
+const get = id => document.getElementById(id);
+const audio = get("audio");
+const playerStatus = get("player-status");
+const filterName = get("search"), filterGenre = get("genre"), filterCountry = get("country");
+const more = get("more"), directory = get("directory"), directoryStatus = get("directory-status");
+const podcast = get("podcast"), episodes = get("episodes"), podcastStatus = get("podcast-status");
+const displayNames = typeof Intl.DisplayNames === "function" ? new Intl.DisplayNames(["en"], {type:"region", fallback:"none"}) : null;
+let current, playbackRequest = 0, loopURL, directoryRequest, directoryOffset = 0, directoryStarted = false;
+let feedRequest, loadedFeed;
+const listed = new Set();
+
+function isHTTPS(value) {
+  try { return new URL(value).protocol === "https:"; }
+  catch (_) { return false; }
+}
+function syncControls() {
+  const playing = current && !audio.paused;
+  get("test-loop").textContent = playing && current.loop ? "Pause test loop" : "Play test loop";
+  for (const button of document.querySelectorAll(".track")) {
+    const active = Boolean(current && button.dataset.url === current.url);
+    button.toggleAttribute("aria-current", active);
+    if (active) button.setAttribute("aria-current", "true");
+    button.querySelector(".play-icon").textContent = active && playing ? "Ⅱ" : "▶";
+  }
+}
+function playSource(source) {
+  const same = current && source.url === current.url;
+  if (same && !audio.paused) { audio.pause(); return; }
+  const request = ++playbackRequest;
+  if (!same) {
+    current = source;
+    audio.loop = Boolean(source.loop);
+    audio.src = source.url;
+    get("source-title").textContent = source.title;
+    get("source-detail").textContent = source.detail;
+    if ("mediaSession" in navigator && "MediaMetadata" in window) {
+      navigator.mediaSession.metadata = new MediaMetadata({title:source.title, artist:source.detail});
+    }
+  }
+  playerStatus.textContent = "Connecting…";
+  audio.play().catch(error => {
+    if (request === playbackRequest && error.name !== "AbortError") playerStatus.textContent = "Unable to play this source";
+    syncControls();
+  });
+  syncControls();
+}
+audio.addEventListener("playing", () => { playerStatus.textContent = current && current.live ? "On air" : "Playing"; syncControls(); });
+audio.addEventListener("pause", () => { if (current && !audio.error) playerStatus.textContent = "Paused"; syncControls(); });
+audio.addEventListener("waiting", () => { if (!audio.paused) playerStatus.textContent = "Buffering…"; });
+audio.addEventListener("ended", () => { playerStatus.textContent = "Finished"; syncControls(); });
+audio.addEventListener("error", () => { playerStatus.textContent = "Source unavailable"; syncControls(); });
+
+function stereoLoop() {
+  if (loopURL) return loopURL;
+  const rate = 44100, bytes = rate * 6 * 4;
+  const buffer = new ArrayBuffer(44 + bytes), wav = new DataView(buffer);
+  function code(offset, value) { for (let i = 0; i < value.length; i++) wav.setUint8(offset + i, value.charCodeAt(i)); }
+  code(0,"RIFF"); wav.setUint32(4,36+bytes,true); code(8,"WAVE"); code(12,"fmt ");
+  wav.setUint32(16,16,true); wav.setUint16(20,1,true); wav.setUint16(22,2,true);
+  wav.setUint32(24,rate,true); wav.setUint32(28,rate*4,true); wav.setUint16(32,4,true); wav.setUint16(34,16,true);
+  code(36,"data"); wav.setUint32(40,bytes,true);
+  for (let frame = 0; frame < rate * 6; frame++) {
+    const time = frame / rate, phase = time % 2;
+    const gain = 6500 * Math.max(0,Math.min(1,phase / .02,(1.6 - phase) / .02));
+    wav.setInt16(44+4*frame, time < 2 || time >= 4 ? gain*Math.sin(2*Math.PI*440*time) : 0,true);
+    wav.setInt16(46+4*frame, time >= 2 ? gain*Math.sin(2*Math.PI*660*time) : 0,true);
+  }
+  loopURL = URL.createObjectURL(new Blob([buffer], {type:"audio/wav"}));
+  return loopURL;
+}
+get("test-loop").addEventListener("click", () => playSource({title:"Stereo test loop",detail:"Left, right, then both",url:stereoLoop(),loop:true}));
+
+function row(source) {
+  const button = document.createElement("button");
+  button.className = "track";
+  button.type = "button";
+  button.dataset.url = source.url;
+  const text = document.createElement("span");
+  const title = document.createElement("strong");
+  const detail = document.createElement("small");
+  const icon = document.createElement("span");
+  title.textContent = source.title; detail.textContent = source.detail;
+  icon.className = "play-icon"; icon.textContent = "▶"; icon.setAttribute("aria-hidden","true");
+  text.append(title,detail); button.append(text,icon);
+  button.addEventListener("click", () => playSource(source));
+  return button;
+}
+function renderFeatured() {
+  const words = filterName.value.trim().toLocaleLowerCase();
+  const matches = stations.filter(station =>
+    station.title.toLocaleLowerCase().includes(words) &&
+    (!filterGenre.value || station.tags.includes(filterGenre.value)) &&
+    (!filterCountry.value || station.countries.includes(filterCountry.value)));
+  get("featured").replaceChildren(...matches.map(row));
+  get("featured-empty").hidden = matches.length !== 0;
+  syncControls();
+}
+function addOption(select, value, title) { select.add(new Option(title,value)); }
+genres.forEach(genre => addOption(filterGenre,genre,genre));
+const baseCountries = {AR:"Argentina",AU:"Australia",BR:"Brazil",CA:"Canada",CN:"China",DE:"Germany",EG:"Egypt",FR:"France",GB:"United Kingdom",GP:"Guadeloupe",ID:"Indonesia",IE:"Ireland",IN:"India",JP:"Japan",JM:"Jamaica",KE:"Kenya",KR:"South Korea",MA:"Morocco",MQ:"Martinique",NG:"Nigeria",PE:"Peru",PT:"Portugal",SN:"Senegal",TH:"Thailand",TR:"Türkiye",US:"United States",ZA:"South Africa"};
+if (displayNames) {
+  for (let a = 65; a <= 90; a++) for (let b = 65; b <= 90; b++) {
+    const key = String.fromCharCode(a,b), name = displayNames.of(key);
+    if (name && name !== key) baseCountries[key] = name;
+  }
+}
+Object.entries(baseCountries).sort((a,b) => a[1].localeCompare(b[1])).forEach(([code, name]) => addOption(filterCountry,code,name));
+podcasts.forEach((show, index) => addOption(podcast,String(index),show.title));
+
+async function timedFetch(url, signal) {
+  const controller = new AbortController();
+  const cancel = () => controller.abort();
+  signal.addEventListener("abort",cancel,{once:true});
+  if (signal.aborted) cancel();
+  const timer = setTimeout(cancel,9000);
+  try {
+    const result = await fetch(url,{signal:controller.signal});
+    if (!result.ok) throw new Error("HTTP " + result.status);
+    return await result.text();
+  } finally {
+    clearTimeout(timer);
+    signal.removeEventListener("abort",cancel);
+  }
+}
+
+function resetDirectory() {
+  if (directoryRequest) directoryRequest.abort();
+  directoryOffset = 0;
+  directory.replaceChildren();
+  listed.clear();
+  stations.forEach(station => listed.add(station.url));
+  more.hidden = false; more.disabled = false;
+  more.textContent = "Browse directory";
+  directoryStatus.textContent = "";
+}
+let debounce;
+function filtersChanged() {
+  renderFeatured();
+  resetDirectory();
+  clearTimeout(debounce);
+  if (directoryStarted) debounce = setTimeout(loadDirectory,300);
+}
+get("filters").addEventListener("submit", event => { event.preventDefault(); loadDirectory(); });
+filterName.addEventListener("input",filtersChanged);
+filterGenre.addEventListener("change",filtersChanged);
+filterCountry.addEventListener("change",filtersChanged);
+
+async function loadDirectory() {
+  clearTimeout(debounce);
+  if (directoryRequest) directoryRequest.abort();
+  const request = directoryRequest = new AbortController();
+  directoryStarted = true;
+  more.disabled = true;
+  directoryStatus.textContent = "Finding stations…";
+  const params = new URLSearchParams({hidebroken:"true",order:"clickcount",reverse:"true",limit:"40",offset:String(directoryOffset)});
+  if (filterName.value.trim()) params.set("name",filterName.value.trim());
+  if (filterGenre.value) params.set("tag",filterGenre.value);
+  if (filterCountry.value) params.set("countrycode",filterCountry.value);
+  let page;
+  for (const host of ["de1.api.radio-browser.info","de2.api.radio-browser.info"]) {
+    try {
+      page = JSON.parse(await timedFetch("https://" + host + "/json/stations/search?" + params, request.signal));
+      if (Array.isArray(page)) break;
+    } catch (_) { if (request.signal.aborted) return; }
+  }
+  if (request.signal.aborted || directoryRequest !== request) return;
+  more.disabled = false;
+  if (!Array.isArray(page)) {
+    directoryStatus.textContent = "The directory is unavailable. Featured stations are still playable.";
+    more.textContent = "Retry directory";
+    return;
+  }
+  for (const station of page) {
+    const title = (station.name || "").trim(), url = station.url_resolved;
+    const codec = (station.codec || "").toUpperCase();
+    if (!title || !isHTTPS(url) || listed.has(url)) continue;
+    if (station.hls && !audio.canPlayType("application/vnd.apple.mpegurl")) continue;
+    if (!station.hls && !["MP3","AAC","AAC+","AAC-HE"].includes(codec)) continue;
+    listed.add(url);
+    const detail = [station.country, ...(station.tags || "").split(",").filter(Boolean).slice(0,3)].filter(Boolean).join(" · ");
+    directory.append(row({title,detail,url,live:true}));
+  }
+  directoryOffset += page.length;
+  more.hidden = page.length < 40;
+  more.textContent = "Load more stations";
+  directoryStatus.textContent = directory.childElementCount ? "" : (more.hidden ? "No matching browser-compatible stations found." : "Load more to check additional matches.");
+  syncControls();
+}
+more.addEventListener("click",loadDirectory);
+
+async function loadFeed() {
+  if (feedRequest) feedRequest.abort();
+  const request = feedRequest = new AbortController();
+  const show = podcasts[Number(podcast.value)];
+  get("retry-feed").hidden = true;
+  episodes.replaceChildren();
+  podcastStatus.textContent = "Loading episodes…";
+  try {
+    const xml = new DOMParser().parseFromString(await timedFetch(show.url,request.signal),"text/xml");
+    if (request.signal.aborted || feedRequest !== request) return;
+    const sources = Array.from(xml.querySelectorAll("item")).map(item => ({
+      title:(item.querySelector("title")?.textContent || "").trim(),
+      detail:show.publisher + " · " + show.title,
+      url:item.querySelector("enclosure")?.getAttribute("url")
+    })).filter(item => item.title && isHTTPS(item.url));
+    if (!sources.length) throw new Error("No episodes");
+    const used = new Set();
+    for (const item of sources) {
+      if (used.size === 20) break;
+      if (!used.has(item.url)) { used.add(item.url); episodes.append(row(item)); }
+    }
+    loadedFeed = show.url;
+    podcastStatus.textContent = "";
+    syncControls();
+  } catch (_) {
+    if (request.signal.aborted || feedRequest !== request) return;
+    loadedFeed = undefined;
+    podcastStatus.textContent = "The podcast feed could not be loaded.";
+    get("retry-feed").hidden = false;
+  }
+}
+podcast.addEventListener("change",loadFeed);
+get("retry-feed").addEventListener("click",loadFeed);
+for (const type of ["radio","podcasts"]) {
+  get(type + "-tab").addEventListener("click", () => {
+    const onRadio = type === "radio";
+    get("radio-tab").setAttribute("aria-pressed",String(onRadio));
+    get("podcasts-tab").setAttribute("aria-pressed",String(!onRadio));
+    get("radio-panel").hidden = !onRadio;
+    get("podcasts-panel").hidden = onRadio;
+    if (!onRadio && loadedFeed !== podcasts[Number(podcast.value)].url) loadFeed();
+  });
+}
+resetDirectory();
+renderFeatured();
+</script>
+</body>
+</html>
