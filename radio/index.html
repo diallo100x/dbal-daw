@@ -35,6 +35,10 @@ button:disabled{cursor:default;opacity:.65}
 .status{display:flex;align-items:center;gap:.5rem;color:var(--lime);font-size:.875rem}
 .light{display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor}
 .player audio{width:100%;margin-top:.8rem;min-height:40px}
+.handoff{display:grid;gap:.5rem;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--line);min-width:0}
+.handoff button{background:var(--lime);color:#1b2516;border-color:var(--lime);font-weight:750;width:100%}
+.handoff input{min-width:0;font-size:.875rem}
+.handoff p{overflow-wrap:anywhere}
 .capture{margin-top:1rem;display:flex;flex-direction:column;gap:.65rem;padding:1rem 1.2rem;border:1px solid var(--line);border-radius:1.05rem}
 .capture button{align-self:flex-start;background:var(--lime);color:#1b2516;border-color:var(--lime);font-weight:750}
 .cover{position:sticky;top:1rem;align-self:start}
@@ -71,6 +75,13 @@ footer{border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:1rem;pad
 <h2 id="source-title">Choose a station</h2>
 <p class="secondary" id="source-detail">Playback starts when you select a source.</p>
 <audio id="audio" controls playsinline preload="none" aria-label="Audio playback"></audio>
+<div class="handoff" aria-label="Sampler stream handoff">
+<h3>Sampler / audio editor</h3>
+<button id="copy-stream" type="button" disabled>Copy stream link</button>
+<label id="stream-field" hidden>Stream address<input id="stream-address" type="text" readonly spellcheck="false" autocapitalize="none"></label>
+<p class="secondary" id="stream-status" role="status">Select a live station to see its direct stream address.</p>
+<p class="secondary">In DBAL MultiPad standalone: Edit → Capture input → DBAL Radio → Station URL. Paste the address. Direct HTTPS MP3/AAC streams only; use material you have permission to capture.</p>
+</div>
 </div>
 <section class="capture" aria-labelledby="capture-title">
 <h3 id="capture-title">Stereo capture test</h3>
@@ -142,6 +153,32 @@ function isHTTPS(value) {
   try { return new URL(value).protocol === "https:"; }
   catch (_) { return false; }
 }
+const copyStream = get("copy-stream"), streamAddress = get("stream-address"), streamField = get("stream-field"), streamStatus = get("stream-status");
+function updateStreamHandoff(source) {
+  const eligible = Boolean(source && source.live && !source.hls && isHTTPS(source.url));
+  streamAddress.value = eligible ? source.url : "";
+  copyStream.disabled = !eligible;
+  streamField.hidden = !eligible;
+  streamStatus.textContent = eligible
+    ? "Copy this address into your sampler or compatible audio editor."
+    : source && source.live
+      ? "This station uses a format not supported for direct sampler capture."
+      : "Select a live station to see its direct stream address.";
+}
+copyStream.addEventListener("click", async () => {
+  const address = streamAddress.value;
+  if (!address || copyStream.disabled) return;
+  try {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error("Clipboard unavailable");
+    await navigator.clipboard.writeText(address);
+    if (streamAddress.value === address) streamStatus.textContent = "Stream link copied.";
+  } catch (_) {
+    if (streamAddress.value !== address) return;
+    streamAddress.focus();
+    streamAddress.select();
+    streamStatus.textContent = "Address selected. Use Copy from the text selection menu.";
+  }
+});
 function syncControls() {
   const playing = current && !audio.paused;
   get("test-loop").textContent = playing && current.loop ? "Pause test loop" : "Play test loop";
@@ -158,6 +195,7 @@ function playSource(source) {
   const request = ++playbackRequest;
   if (!same) {
     current = source;
+    updateStreamHandoff(source);
     audio.loop = Boolean(source.loop);
     audio.src = source.url;
     get("source-title").textContent = source.title;
@@ -307,7 +345,7 @@ async function loadDirectory() {
     if (!station.hls && !["MP3","AAC","AAC+","AAC-HE"].includes(codec)) continue;
     listed.add(url);
     const detail = [station.country, ...(station.tags || "").split(",").filter(Boolean).slice(0,3)].filter(Boolean).join(" · ");
-    directory.append(row({title,detail,url,live:true}));
+    directory.append(row({title,detail,url,live:true,hls:Boolean(station.hls)}));
   }
   directoryOffset += page.length;
   more.hidden = page.length < 40;
